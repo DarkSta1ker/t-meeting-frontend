@@ -36,7 +36,7 @@ export const createMockApiClient = () => {
     ): Promise<T> => {
         await delay();
 
-        if (endpoint === '/login' && options.method === 'POST') {
+        if (endpoint === '/auth/login' && options.method === 'POST') {
             const {email, password} = options.body as AuthData;
 
             const user = users.find(
@@ -55,7 +55,7 @@ export const createMockApiClient = () => {
             } as T;
         }
 
-        if (endpoint === '/register' && options.method === 'POST') {
+        if (endpoint === '/auth/register' && options.method === 'POST') {
             const {email, password} = options.body as AuthData;
 
             const exists = users.find((u) => u.email === email);
@@ -92,6 +92,6 @@ export const createMockApiClient = () => {
             } as T;
         }
 
-        throw {status: 404, message: 'Endpoint not found'};
+        throw {status: 404, message: `Endpoint not found ${endpoint}`};
     };
 };

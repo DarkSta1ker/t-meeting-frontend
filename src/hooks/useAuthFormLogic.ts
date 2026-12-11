@@ -35,7 +35,7 @@ export const useAuthFormLogic = () => {
                     resetForm();
                 })
                 .catch((err) => {
-                    setAuthError(`Ошибка: ${err}`);
+                    setAuthError(`Ошибка: ${err.message}`);
                     console.log(err);
                 });
         },
@@ -54,7 +54,7 @@ export const useAuthFormLogic = () => {
                     resetForm();
                 })
                 .catch((err) => {
-                    setAuthError(`Ошибка: ${err}`);
+                    setAuthError(`Ошибка: ${err.message}`);
                     console.log(err);
                 });
         },

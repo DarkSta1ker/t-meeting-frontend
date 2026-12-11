@@ -23,7 +23,7 @@ export const AuthForm: FC<AuthFormProps> = ({registration}) => {
         handleKeyDown,
         clearAuthError
     } = useAuthFormLogic();
-
+    
     return (
         <form className={styles.authForm} onSubmit={registration ? handleReg : handleAuth} noValidate>
             <div style={{marginBottom: '16px'}}>
@@ -181,7 +181,6 @@ export const AuthForm: FC<AuthFormProps> = ({registration}) => {
                 {isLoadingAuth ? (registration ? 'Регистрация' : 'Вход...') :
                     (registration ? 'Зарегистрироваться' : 'Войти')}
             </Button>
-
             {authError && (
                 <div className={styles.errorContainer}>
                     <TextField

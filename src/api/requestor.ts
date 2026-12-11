@@ -4,7 +4,7 @@ import {ROUTES} from '../shared/constants/constants';
 import {HTTPMethods} from '../shared/types/api';
 
 const basename = process.env.PUBLIC_URL || '';
-const authPath = ROUTES.AUTH === '/' ? '' : ROUTES.AUTH;
+const authPath = ROUTES.AUTH; //=== '/' ? '' : ROUTES.AUTH;
 const credentialsPlugin = {
     init: (context: Context, next: Next) => {
         const currentRequest = context.getRequest();
@@ -26,7 +26,7 @@ const redirectPlugin = {
         const error = context.getState().error;
         const req = context.getRequest();
         const url = (req.url as string) || '';
-        
+
         const isAuthEndpoint = /\/(me|refresh|login|register)$/.test(url);
 
         if (error && error.status === 401 && !isAuthEndpoint) {

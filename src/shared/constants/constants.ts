@@ -138,7 +138,7 @@ export const buttonStyles = {
 
 export const ROUTES = {
     ERROR: '*',
-    AUTH: '/',
+    AUTH: '/login',
     EVENTS_LIST: '/eventsList',
     CREATE_EVENT: '/createEvent',
     EDIT_EVENT: '/editEvent/:eventId',
