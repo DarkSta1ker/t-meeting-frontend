@@ -22,7 +22,7 @@ export const useNewEventForm = () => {
         }));
     }, [setEventData]);
 
-    const handleDesriptionChange = useCallback((value: string) => {
+    const handleDescriptionChange = useCallback((value: string) => {
         setEventData((prev) => {
             const content = prev.content.map((contentBlock) => contentBlock.block === 'promo-text' ? {
                 ...contentBlock,
@@ -47,12 +47,34 @@ export const useNewEventForm = () => {
         }));
     }, [setEventData]);
 
+    const handleUpdateInteractivePointsBlock = useCallback((block: {
+        background: string,
+        points: {
+            x: number; y: number; text: string; timeline?: {
+                name: string;
+                time: string;
+            }[]
+        }[]
+    }) => {
+        setEventData((prev) => {
+            const content = prev.content.map((contentBlock) => contentBlock.block === 'interactive-points' ? {
+                ...contentBlock,
+                payload: block
+            } : contentBlock);
+
+            return ({
+                ...prev,
+                content,
+            });
+        });
+    }, []);
     return {
         eventData,
         handleBaseFieldChange,
         handleChangeStatus,
+        handleDescriptionChange,
         handleMetadataFieldChange,
-        handleDesriptionChange,
+        handleUpdateInteractivePointsBlock,
         resetForm,
         setEventData
     };

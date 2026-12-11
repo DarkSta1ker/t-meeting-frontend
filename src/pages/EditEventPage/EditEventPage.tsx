@@ -2,11 +2,12 @@ import React, {type FC, useCallback} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 import {useEvent} from '../../hooks/useEvent';
 import {useEventForm} from '../../hooks/useEventForm';
+import {ROUTES} from '../../shared/constants/constants';
 import {Loader} from '../../shared/loader/Loader';
 import {PageTitle} from '../../shared/ui/PageTitle/PageTitle';
 import {EventForm} from '../../widgets/EventForm/EventForm';
 import styles from './EditEventPage.module.css';
-import {ROUTES} from '../../shared/constants/constants';
+
 export const EditEventPage: FC = () => {
     const nav = useNavigate();
     const {eventId} = useParams<{ eventId: string }>();
@@ -16,16 +17,18 @@ export const EditEventPage: FC = () => {
         handleDesriptionChange,
         handleMetadataFieldChange,
         handleBaseFieldChange,
-        handleChangeStatus
+        handleChangeStatus,
+        handleUpdateInteractivePointsBlock,
     } = useEventForm(eventId);
-    const handleUpdateEvent = useCallback(async () => {
-        const result = await updateEvent(eventData);
-        if (result.status === 'Success') {
-            console.log('Event updated');
-            nav(ROUTES.EVENTS_LIST);
-        } else {
-            console.log(`Error ${result.payload}`);
-        }
+    const handleUpdateEvent = useCallback(() => {
+        updateEvent(eventData)
+            .then(() => {
+                console.log('Event updated');
+                nav(ROUTES.EVENTS_LIST);
+            })
+            .catch((err) => {
+                console.log('Error while fetching addEvent: ', err);
+            });
     }, [updateEvent, eventData, nav]);
 
     return (
@@ -41,6 +44,7 @@ export const EditEventPage: FC = () => {
                             TextAreaChange={handleDesriptionChange}
                             handleChangeStatus={handleChangeStatus}
                             handlePostOrUpdate={handleUpdateEvent}
+                            handleUpdateInteractivePointsBlock={handleUpdateInteractivePointsBlock}
                         />
                 }
             </div>

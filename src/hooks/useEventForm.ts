@@ -12,13 +12,14 @@ export const useEventForm = (eventId?: string) => {
             return;
         }
         const loadEvent = async () => {
-            const result = await getEvent(eventId);
-            if (result.status === 'Success') {
-                console.log('Event loaded');
-                setEventData(result.payload);
-            } else {
-                console.log(`Error ${result.payload}`);
-            }
+            getEvent(eventId)
+                .then((res) => {
+                    setEventData(res);
+                    console.log('Event loaded');
+                })
+                .catch(err => {
+                    console.log('Error while loading event: ', err);
+                });
         };
         loadEvent();
     }, [eventId, getEvent]);
@@ -65,12 +66,34 @@ export const useEventForm = (eventId?: string) => {
         }));
     }, [setEventData]);
 
+    const handleUpdateInteractivePointsBlock = useCallback((block: {
+        background: string,
+        points: {
+            x: number; y: number; text: string; timeline?: {
+                name: string;
+                time: string;
+            }[]
+        }[]
+    }) => {
+        setEventData((prev) => {
+            const content = prev.content.map((contentBlock) => contentBlock.block === 'interactive-points' ? {
+                ...contentBlock,
+                payload: block
+            } : contentBlock);
+
+            return ({
+                ...prev,
+                content,
+            });
+        });
+    }, []);
     return {
         eventData,
         handleBaseFieldChange,
         handleChangeStatus,
         handleMetadataFieldChange,
         handleDesriptionChange,
+        handleUpdateInteractivePointsBlock,
         resetForm,
         setEventData
     };

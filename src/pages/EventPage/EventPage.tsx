@@ -1,13 +1,16 @@
-import {Box, Paper, Typography} from '@mui/material';
+import {Typography} from '@mui/material';
 import {Calendar, MapPinIcon} from 'lucide-react';
-import React, {type FC, useEffect} from 'react';
+import React, {type FC, useEffect, useMemo} from 'react';
 import {useParams} from 'react-router-dom';
 import {useEvent} from '../../hooks/useEvent';
 import {useEventForm} from '../../hooks/useEventForm';
 import {Loader} from '../../shared/loader/Loader';
-import {ReadOnlyTextField} from '../../shared/ui/ReadOnlyTextField/ReadOnlyTextField';
+import {InteractivePoints,} from '../../shared/types/event';
 import {getTimeAndDateString} from '../../shared/utils/formatTimeAndData';
+import {getDescription} from '../../shared/utils/helpFunctions';
+import {ReadOnlyMapBlock} from '../../widgets/ReadOnlyMapBlock/ReadOnlyMapBlock';
 import styles from './EventPage.module.css';
+
 export const EventPage: FC = () => {
     const {eventId} = useParams<{ eventId: string }>();
     const {getEvent, isLoading} = useEvent();
@@ -18,88 +21,89 @@ export const EventPage: FC = () => {
                 console.log('No eventId found');
                 return;
             }
-            const result = await getEvent(eventId);
-            if (result.status === 'Success') {
-                console.log('Event loaded');
-                setEventData(result.payload);
-            } else {
-                console.log(`Error ${result.payload}`);
-            }
+
+            getEvent(eventId)
+                .then((res) => {
+                    setEventData(res);
+                    console.log('Event loaded');
+                })
+                .catch((err) => {
+                    console.log('Error while fetching getEvent: ', err);
+                });
         };
         loadEvent();
     }, [getEvent, eventId, setEventData]);
 
+    const mapBlock = useMemo(() => {
+        const block = eventData.content.find(
+            (item): item is InteractivePoints => item.block === 'interactive-points'
+        );
+        return block?.payload ?? {background: '', points: []};
+    }, [eventData.content]);
+
+    if (isLoading) {
+        return (
+            <div className={styles.eventPage}>
+                <div className={styles.board}>
+                    <div className={styles.loading}>
+                        <Loader/>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className={styles.eventPage}>
             <div className={styles.board}>
-                {
-                    isLoading ?
-                        <div className={styles.loading}>
-                            <Loader/>
+                <section className={styles.heroCard}>
+                    <div className={styles.heroTop}>
+                        <div className={styles.heroTitleBlock}>
+                            <Typography className={styles.pageTitle}>
+                                {eventData.name}
+                            </Typography>
                         </div>
-                        :
-                        <>
-                            <div className={styles.eventNameBox}>
-                                <Typography
-                                    variant='h4'
-                                    sx={{
-                                        alignItems: 'center',
-                                        display: 'flex',
-                                        overflowWrap: 'break-word',
-                                        wordWrap: 'break-word',
-                                    }}
-                                >
-                                    {eventData.name}
-                                </Typography>
-                            </div>
-                            <div className={styles.editBlock}>
-                                <div className={styles.description}>
-                                    <Box sx={{height: '100%'}}>
-                                        <Typography variant='h6' gutterBottom>
-                                            Описание мероприятия
-                                        </Typography>
-                                        <Paper
-                                            variant='outlined'
-                                            sx={{
-                                                backgroundColor: 'background.paper',
-                                                minHeight: '100px',
-                                                overflow: 'auto',
-                                                p: 2,
-                                                width: '100%',
-                                            }}
-                                        >
-                                            <Typography
-                                                variant='body1'
-                                                sx={{
-                                                    lineHeight: 1.6,
-                                                    whiteSpace: 'pre-wrap',
-                                                    wordBreak: 'break-word',
-                                                }}
-                                            >
-                                                {eventData.content[0].payload.join(' ')}
-                                            </Typography>
-                                        </Paper>
-                                    </Box>
-                                </div>
-                                <div className={styles.timeAndPlace}>
-                                    <div className={styles.textFieldWithIcon}>
-                                        <ReadOnlyTextField
-                                            value={getTimeAndDateString(eventData.metadata.datetime)}
-                                            label={'Дата'}
-                                        />
-                                        <Calendar/>
-                                    </div>
-                                    <div className={styles.textFieldWithIcon}>
-                                        <ReadOnlyTextField
-                                            value={eventData.metadata.location}
-                                            label={'Место проведения'}
-                                        />
-                                        <MapPinIcon/>
-                                    </div>
-                                </div>
-                            </div>
-                        </>
-                }
+                    </div>
+
+                    <div className={styles.heroMeta}>
+                        <div className={styles.metaItem}>
+                            <Calendar size={18}/>
+                            <span>{getTimeAndDateString(eventData.metadata.datetime)}</span>
+                        </div>
+
+                        <div className={styles.metaItem}>
+                            <MapPinIcon size={18}/>
+                            <a
+                                href={`https://yandex.ru/maps/?text=${eventData.metadata.location}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={styles.locationLink}
+                            >
+                                {eventData.metadata.location || 'Местро проведения не указано'}
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <section className={styles.sectionCard}>
+                    <Typography className={styles.sectionTitle}>
+                        Описание мероприятия
+                    </Typography>
+
+                    <div className={styles.descriptionBox}>
+                        <Typography className={styles.descriptionText}>
+                            {getDescription(eventData)}
+                        </Typography>
+                    </div>
+                </section>
+
+                <section className={styles.sectionCard}>
+                    <Typography className={styles.sectionTitle}>
+                        Площадка мероприятия
+                    </Typography>
+
+                    <ReadOnlyMapBlock payload={mapBlock}/>
+                </section>
             </div>
         </div>
     );

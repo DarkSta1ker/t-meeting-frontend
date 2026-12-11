@@ -1,8 +1,7 @@
-import { FormHelperText } from '@mui/material';
-import { DateTimePicker, DateTimePickerProps } from '@mui/x-date-pickers/DateTimePicker';
-import { ruRU } from '@mui/x-date-pickers/locales';
-import { Dayjs } from 'dayjs';
-import React, { FC } from 'react';
+import {DateTimePicker} from '@mui/x-date-pickers/DateTimePicker';
+import {ruRU} from '@mui/x-date-pickers/locales';
+import {Dayjs} from 'dayjs';
+import React, {FC, useState} from 'react';
 import {getTZTimeAndDate} from '../../../shared/utils/formatTimeAndData';
 
 interface EventDateTimeFieldProps {
@@ -14,41 +13,53 @@ interface EventDateTimeFieldProps {
 }
 
 export const EventDateTimeField: FC<EventDateTimeFieldProps> = (
-    {value, errorText, touched, onChange, onBlur, ...props}) => (
-    <div style={{ width: '100%' }}>
+    {value, errorText, touched, onChange, onBlur, ...props}) => {
+    const [open, setOpen] = useState(false);
+
+    const showError = !!errorText && touched;
+    const formattedDate = value && !errorText
+        ? value.format('dddd, D MMMM YYYY [в] HH:mm')
+        : '';
+
+    return (
         <DateTimePicker
+            open={open}
+            onClose={() => setOpen(false)}
+            onOpen={() => setOpen(true)}
             localeText={ruRU.components.MuiLocalizationProvider.defaultProps.localeText}
-            label='Дата и время проведения (НСК)'
+            label="Дата и время проведения (НСК)"
             value={value}
             onChange={onChange}
-            sx={{ width: '100%' }}
+            sx={{
+                width: '100%',
+                '& .MuiInputLabel-root.Mui-focused': {
+                    color: '#000000',
+                },
+            }}
             ampm={false}
-            format='DD.MM.YYYY HH:mm'
-            timeSteps={{ minutes: 5 }}
+            format="DD.MM.YYYY HH:mm"
+            timeSteps={{minutes: 5}}
             minDate={getTZTimeAndDate().startOf('day')}
             maxDate={getTZTimeAndDate().add(2, 'year')}
             slotProps={{
                 textField: {
-                    error: !!errorText && touched,
+                    fullWidth: true,
+                    error: showError,
+                    helperText: showError ? errorText : formattedDate,
                     onBlur,
+                    onClick: () => setOpen(true),
+                    onKeyDown: () => setOpen(false),
                 },
                 actionBar: {
-                    actions: ['accept', 'cancel', 'today', 'clear']
-                }
+                    actions: ['accept', 'cancel', 'today', 'clear'],
+                    sx: {
+                        '& .MuiButton-root': {
+                            color: '#000000',
+                        }
+                    }
+                },
             }}
             {...props}
         />
-
-        {errorText && touched && (
-            <FormHelperText error sx={{ mt: 0.5 }}>
-                {errorText}
-            </FormHelperText>
-        )}
-
-        {value && !errorText && (
-            <FormHelperText sx={{ mt: 0.5, color: 'green' }}>
-                {value.format('dddd, D MMMM YYYY [в] HH:mm')}
-            </FormHelperText>
-        )}
-    </div>
-);
+    );
+};

@@ -1,18 +1,23 @@
-import {mockLoginUser} from '../../shared/mocks/authMocks';
-import {AuthData} from '../../shared/types/auth';
-import {createResultError} from './lib/createResultError';
-import {createResultSuccess} from './lib/createResultSuccess';
+//import {createApiClient} from '../../api/requestor'; // не моки
+import {createMockApiClient} from '../../shared/mocks/authMocks'; //моки
+import {AuthData, UserData} from '../../shared/types/auth';
 
+//const authApi = createApiClient('http://localhost:33');//не моки
+const authApi = createMockApiClient();//моки
 export const AuthService = {
     async loginUser(authData: AuthData) {
-        try {
-            const response = await mockLoginUser(authData.login, authData.password);
-            if (response.status === 'Error') {
-                return createResultError(response.payload);
-            }
-            return createResultSuccess(response.payload);
-        } catch (error) {
-            return createResultError(`Error: ${error}`);
-        }
-    }
+        return authApi('/auth/login', {method: 'POST', body: authData});
+    },
+
+    async regUser(authData: AuthData) {
+        return authApi('/auth/register', {method: 'POST', body: authData});
+    },
+
+    async refresh() {
+        return authApi('/auth/refresh', {method: 'POST'});
+    },
+
+    async getUserData(): Promise<UserData> {
+        return authApi('/user', {method: 'GET'});
+    },
 };

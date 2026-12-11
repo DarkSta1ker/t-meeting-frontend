@@ -7,6 +7,24 @@ export const defaultNewEvent: EventNew = {
         {
             block: 'promo-text',
             payload: [],
+        },
+        {
+            block: 'timeline',
+            payload: [],
+        },
+        {
+            block: 'map',
+            payload: {
+                background: '',
+                points: []
+            }
+        },
+        {
+            block: 'interactive-points',
+            payload: {
+                background: '',
+                points: []
+            }
         }
     ],
     metadata: {
@@ -24,6 +42,24 @@ export const defaultEditEvent: EventListItem = {
         {
             block: 'promo-text',
             payload: [],
+        },
+        {
+            block: 'timeline',
+            payload: [],
+        },
+        {
+            block: 'map',
+            payload: {
+                background: '',
+                points: []
+            }
+        },
+        {
+            block: 'interactive-points',
+            payload: {
+                background: '',
+                points: []
+            }
         }
     ],
     id: '',
@@ -101,12 +137,14 @@ export const buttonStyles = {
 };
 
 export const ROUTES = {
-    AUTH: '/',
+    ERROR: '*',
+    AUTH: '/login',
     EVENTS_LIST: '/eventsList',
     CREATE_EVENT: '/createEvent',
     EDIT_EVENT: '/editEvent/:eventId',
     PERSONAL_ACCOUNT: '/personalAccount',
     EVENT: '/event/:eventId',
+    PUBLISHED_EVENT: '/published-event/:eventId',
 } as const;
 export const buildEventRoute = (eventId: string | number) => `/event/${eventId}`;
 export const buildEditEventRoute = (eventId: string | number) => `/editEvent/${eventId}`;
@@ -114,11 +152,20 @@ export const buildEditEventRoute = (eventId: string | number) => `/editEvent/${e
 export const defaultAuthContext: AuthContextType = {
     isAuth: false,
     isLoadingAuth: false,
+    isAuthChecking: true,
     userData: null,
     authUser: async () => ({
         status: 'Error' as const,
         payload: 'Auth context not initialized',
     }),
+    regUser: async () => ({
+        status: 'Error' as const,
+        payload: 'Auth context not initialized',
+    }),
+    authError: '',
+    setAuthError: () => {
+    },
     logoutUser: () => {
     },
+
 };

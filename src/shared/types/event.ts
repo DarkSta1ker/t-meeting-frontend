@@ -32,10 +32,31 @@ export interface PromoTextBlock {
 
 export interface TimeLineBlock {
     block: 'timeline';
-    payload: { name: string, time: string }[]
+    payload: { name: string, time: string }[];
 }
 
-export type EventContentBlock = | PromoTextBlock | TimeLineBlock;
+export interface MapBlock {
+    block: 'map';
+    payload: { background: string, points: { x: number; y: number; text: string }[] };
+}
+
+export interface InteractivePoints {
+    block: 'interactive-points';
+    payload: {
+        background: string;
+        points: {
+            x: number;
+            y: number;
+            text: string;
+            timeline?: {
+                name: string;
+                time: string;
+            }[]
+        }[]
+    };
+}
+
+export type EventContentBlock = | PromoTextBlock | TimeLineBlock | MapBlock | InteractivePoints;
 
 export type EventBaseField = 'name';
 export type EventMetadataField = keyof EventBase['metadata'];
