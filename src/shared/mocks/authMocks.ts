@@ -79,7 +79,7 @@ export const createMockApiClient = () => {
             } as T;
         }
 
-        if (endpoint === '/refresh' && options.method === 'POST') {
+        if (endpoint === 'auth/refresh' && options.method === 'POST') {
             if (!currentToken) {
                 throw {status: 401, message: 'No refresh token'};
             }

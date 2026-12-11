@@ -4,7 +4,7 @@ import {ROUTES} from '../shared/constants/constants';
 import {HTTPMethods} from '../shared/types/api';
 
 const basename = process.env.PUBLIC_URL || '';
-const authPath = ROUTES.AUTH; //=== '/' ? '' : ROUTES.AUTH;
+const authPath = ROUTES.AUTH === '/' ? '' : ROUTES.AUTH;
 const credentialsPlugin = {
     init: (context: Context, next: Next) => {
         const currentRequest = context.getRequest();
